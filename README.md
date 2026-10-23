@@ -1,269 +1,139 @@
 # Planova AI
 
-### Your vision. Our intelligence.
+**Tagline:** *Your vision. Our intelligence.*
 
-Planova AI is an AI-powered event and celebration planning platform designed to help users organize events, manage budgets, coordinate tasks, and turn ideas into actionable plans.
-
-The project combines a modern React frontend, a FastAPI backend, PostgreSQL persistence, and Hugging Face inference to support a structured event-planning workflow.
-
-> **Project status:** Under active development.
-
-## Overview
-
-Planning an event involves coordinating budgets, timelines, vendors, guests, and countless small decisions. Planova AI aims to bring these activities into one workspace and use AI to help users create practical, organized event plans.
-
-## Features
-
-- **Event Management** — Create and manage celebrations and events.
-- **AI Event Planner** — Generate event concepts, preparation timelines, budget suggestions, and task checklists.
-- **Budget Management** — Organize planned expenses and track actual spending.
-- **Timeline & Tasks** — Manage preparation milestones, priorities, and task completion.
-- **Vendor Management** — Organize vendor details, estimated costs, and booking status.
-- **Guest Management** — Track guest details and RSVP status.
-- **PostgreSQL Persistence** — Store event information and related planning data.
-- **Responsive Interface** — A React-based interface for navigating the planning workflow.
-
-*Feature availability depends on the current implementation and configured backend services.*
-
-## Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router |
-| Icons | Lucide React |
-| Backend | Python, FastAPI |
-| Validation | Pydantic |
-| AI | Hugging Face Inference Providers |
-| AI Model | `Qwen/Qwen2.5-7B-Instruct` |
-| Database | PostgreSQL |
-| ORM | SQLAlchemy 2.x |
-| Migrations | Alembic |
-| Testing | Pytest |
-| Version Control | Git and GitHub |
-
-## Architecture
-
-```text
-planora/
-├── frontend/              # React + TypeScript application
-│   └── src/
-│       ├── components/
-│       ├── features/
-│       ├── pages/
-│       ├── services/
-│       ├── types/
-│       └── App.tsx
-│
-├── backend/               # FastAPI application
-│   ├── app/
-│   │   ├── api/
-│   │   ├── core/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── models/
-│   │   ├── db/
-│   │   └── main.py
-│   ├── tests/
-│   └── requirements.txt
-│
-├── database/
-│   ├── migrations/
-│   ├── seeds/
-│   ├── schema.sql
-│   └── README.md
-│
-├── docs/
-├── GEMINI.md
-├── .gitignore
-└── README.md
-```
-
-The actual repository may contain additional files and modules as development progresses.
-
-## Getting Started
-
-### Prerequisites
-
-Install the following tools:
-
-- [Node.js](https://nodejs.org/)
-- [Python](https://www.python.org/)
-- [Git](https://git-scm.com/)
-- A PostgreSQL database, local or hosted
-- A Hugging Face account and inference token for AI functionality
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/planora.git
-cd planora
-```
-
-Replace `YOUR_USERNAME` with your GitHub username and adjust the repository URL if needed.
-
-### 2. Configure the backend
-
-Open a terminal in the project root:
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-Create `backend/.env` using the existing environment template as a reference.
-
-Configure the required environment variables:
-
-```dotenv
-ENVIRONMENT=development
-HOST=127.0.0.1
-PORT=8000
-FRONTEND_ORIGIN=http://localhost:5173
-
-HF_TOKEN=your_huggingface_token
-HF_MODEL_ID=Qwen/Qwen2.5-7B-Instruct
-HF_API_BASE_URL=https://router.huggingface.co/v1
-HF_TIMEOUT_SECONDS=45.0
-
-DATABASE_URL=your_postgresql_connection_string
-```
-
-Replace the placeholders with your own configuration. Use the database URL format supported by the project's SQLAlchemy configuration.
-
-**Security:** Never commit `.env` files, Hugging Face tokens, database passwords, or other secrets.
-
-### 3. Configure the database
-
-Ensure PostgreSQL is available and `DATABASE_URL` points to your intended development database.
-
-From the project root, activate the backend virtual environment if needed, then run:
-
-```powershell
-python -m alembic upgrade head
-```
-
-Verify the migration status:
-
-```powershell
-python -m alembic current
-```
-
-Run migrations only against a database you control. Review the database documentation before applying schema changes to an existing database.
-
-### 4. Start the backend
-
-From the `backend/` directory, with the virtual environment activated:
-
-```powershell
-python -m uvicorn app.main:app --reload
-```
-
-The API should be available at:
-
-- API base: `http://127.0.0.1:8000`
-- Interactive API documentation: `http://127.0.0.1:8000/docs`
-- Health check: `http://127.0.0.1:8000/api/v1/health`
-
-Confirm the health endpoint matches the routes configured in your current implementation.
-
-### 5. Start the frontend
-
-Open a second terminal in the project root:
-
-```powershell
-cd frontend
-npm install
-```
-
-If the frontend requires a backend URL environment variable, create `frontend/.env` using its existing environment template and configure the appropriate API base URL.
-
-Start the development server:
-
-```powershell
-npm run dev
-```
-
-Open the local URL displayed by Vite, usually `http://localhost:5173`.
-
-## Running Tests
-
-### Backend
-
-From the `backend/` directory:
-
-```powershell
-python -m pytest -v
-```
-
-### Frontend
-
-From the `frontend/` directory:
-
-```powershell
-npm run build
-```
-
-Run any additional frontend test commands configured in `package.json`.
-
-## Environment Variables
-
-| Variable | Purpose |
-|---|---|
-| `HF_TOKEN` | Authenticates Hugging Face inference requests |
-| `HF_MODEL_ID` | Selects the AI model |
-| `HF_API_BASE_URL` | Configures the inference API endpoint |
-| `HF_TIMEOUT_SECONDS` | Sets the AI request timeout |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `FRONTEND_ORIGIN` | Allowed frontend origin for CORS |
-| `ENVIRONMENT` | Application environment |
-| `HOST` | Backend bind address |
-| `PORT` | Backend port |
-
-Use the environment variable names expected by the current application configuration.
-
-## Security Considerations
-
-- Keep API tokens and database credentials server-side.
-- Validate incoming requests using backend schemas.
-- Enforce authorization before accessing user-owned resources.
-- Use appropriate database permissions and row-level security when required by the selected architecture.
-- Avoid exposing stack traces or sensitive configuration in API responses.
-- Review authentication, authorization, and deployment security before production use.
-
-## Development Roadmap
-
-- [x] Project structure and development setup
-- [x] React frontend foundation
-- [x] FastAPI backend foundation
-- [x] PostgreSQL models and migration architecture
-- [x] Hugging Face integration implementation
-- [x] Full-stack integration implementation
-- [ ] Authentication and user data isolation
-- [ ] UI/UX refinement and accessibility review
-- [ ] End-to-end verification with a configured PostgreSQL database and live AI provider
-- [ ] Production deployment and monitoring
-
-Checkboxes describe implementation progress and should be updated as features are independently verified.
-
-## Contributing
-
-Contributions, suggestions, and issue reports are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make a focused change.
-4. Run the relevant tests.
-5. Open a pull request describing the change.
-
-## License
-
-No license has been specified yet. Add a `LICENSE` file before distributing the project under an open-source license.
+Planova AI helps users plan celebrations and events with AI-generated recommendations, practical budgets, preparation timelines, task checklists, and vendor organization.
 
 ---
 
-**Planova AI — Your vision. Our intelligence.**
+## 1. Project Overview & Progress
+
+- [x] **Phase 1: Project Audit & Setup** — Canonical directory structure, baseline configuration, environment templates.
+- [x] **Phase 2: Frontend Foundation** — React 18, TypeScript, Vite, Tailwind CSS, Lucide icons, responsive layout, and theme tokens.
+- [x] **Phase 3: Backend Foundation** — FastAPI application, Pydantic v2 schemas, validation rules, CORS, and health monitoring endpoints.
+- [x] **Phase 4: Database Architecture & Migrations** — PostgreSQL & SQLite schema design, SQLAlchemy 2.x ORM models, Alembic migrations, and database session injection.
+- [x] **Phase 5: AI Integration** — Hugging Face Inference Providers integration for `Qwen/Qwen2.5-7B-Instruct` structured event plan generation, prompt engineering, output validation, and automated tests.
+- [x] **Phase 6: Full-Stack Integration & Authentication** — JWT authentication, scrypt password hashing, multi-tenant user data isolation, protected routes, and an editorial event-planning redesign (warm ivory, charcoal typography, and muted sage/forest-green accents).
+
+---
+
+## 2. Technology Stack
+
+### Frontend
+- **Framework:** React 18 with TypeScript & Vite
+- **Styling:** Tailwind CSS with custom editorial theme tokens (warm ivory, charcoal, sage/forest-green)
+- **Icons:** `lucide-react`
+- **Charts:** Recharts
+- **Testing:** Vitest
+
+### Backend
+- **Framework:** FastAPI with Python 3.11+
+- **Authentication:** JWT (HS256) Bearer tokens & NIST/OWASP scrypt password hashing
+- **Data Validation:** Pydantic v2
+- **ORM & Database:** SQLAlchemy 2.x, psycopg 3, PostgreSQL (or SQLite for local dev/testing)
+- **Migrations:** Alembic
+- **Testing:** Pytest & pytest-asyncio
+
+---
+
+## 3. Getting Started
+
+### Prerequisites
+- Python 3.11 or higher
+- Node.js 18+ and npm
+- PostgreSQL 14+ (local installation, Docker, or hosted Supabase) or local SQLite
+
+### 3.1 Backend Setup
+
+1. Navigate to the backend directory:
+   ```powershell
+   cd backend
+   ```
+
+2. Install dependencies:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+3. Configure environment variables:
+   ```powershell
+   cp .env.example .env
+   ```
+   Configure your credentials in `.env`:
+   - `HF_TOKEN`: Hugging Face user access token
+   - `SECRET_KEY`: A secure random secret key for signing JWTs
+   - `DATABASE_URL`:
+     - Local SQLite: `sqlite:///./planova.db`
+     - Local PostgreSQL: `postgresql+psycopg://postgres:your_password@localhost:5432/planova_db`
+     - Hosted Supabase: `postgresql+psycopg://postgres.PROJECT_REF:YOUR_PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres`
+
+4. Run database migrations:
+   ```powershell
+   python -m alembic upgrade head
+   ```
+
+5. Start the API server:
+   ```powershell
+   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+6. Verify API health:
+   Navigate to `http://localhost:8000/api/v1/health` or view Swagger docs at `http://localhost:8000/docs`.
+
+### 3.2 Frontend Setup
+
+1. Navigate to the frontend directory:
+   ```powershell
+   cd frontend
+   ```
+
+2. Install dependencies:
+   ```powershell
+   npm install
+   ```
+
+3. Start development server:
+   ```powershell
+   npm run dev
+   ```
+   Open `http://localhost:5173/` in your browser.
+
+---
+
+## 4. Authentication & Security
+
+- **Endpoints:**
+  - `POST /api/v1/auth/signup`: Create a new user account (returns JWT token and profile).
+  - `POST /api/v1/auth/login`: Authenticate email and password.
+  - `GET /api/v1/auth/me`: Retrieve currently authenticated user profile.
+  - `POST /api/v1/auth/forgot-password`: Request password reset instructions.
+- **Data Isolation:** All events and associated resources (budget items, tasks, vendors, guests) are strictly isolated by the authenticated user's ID (`owner_id`).
+- **Route Protection:** Frontend routes are secured with `ProtectedRoute` guards that redirect unauthenticated visitors to `/login`.
+
+---
+
+## 5. Running Automated Tests
+
+### Backend Tests
+```powershell
+cd backend
+python -m pytest -v
+```
+Validates:
+- Authentication, JWT token verification, scrypt hashing, and `/auth/me`.
+- Cross-user data isolation and tenant protection.
+- Event lifecycle, monetary calculations (`Numeric(12, 2)`), cascade deletes.
+- AI planning input validation and response parsing.
+
+### Frontend Tests
+```powershell
+cd frontend
+npm run test
+npm run typecheck
+```
+
+---
+
+## 6. License
+
+MIT

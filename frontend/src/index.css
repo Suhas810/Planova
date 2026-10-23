@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  
+  body {
+    @apply bg-surface-base text-navy-900 font-sans;
+  }
+
+  /* Accessible focus outlines */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+  }
+}
+
+@layer components {
+  /* Common card utility */
+  .card-base {
+    @apply bg-white border border-surface-border rounded-card shadow-card transition-shadow duration-150;
+  }
+
+  .card-hoverable {
+    @apply card-base hover:shadow-card-hover hover:border-slate-300;
+  }
+}
