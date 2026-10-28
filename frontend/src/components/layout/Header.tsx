@@ -1,7 +1,13 @@
-import { useLocation } from 'react-router-dom';
-import { Menu, LogOut, User as UserIcon } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Menu,
+  Plus,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { NAV_ITEMS } from './Sidebar';
 import { useAuth } from '../../features/auth/AuthContext';
+import { Button } from '../ui/Button';
 
 export interface HeaderProps {
   onToggleMobileNav: () => void;
@@ -9,12 +15,13 @@ export interface HeaderProps {
 
 export function Header({ onToggleMobileNav }: HeaderProps) {
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   // Determine current page title
   const currentNav = NAV_ITEMS.find((item) =>
-    item.path === '/'
-      ? location.pathname === '/'
+    item.path === '/dashboard' || item.path === '/'
+      ? location.pathname === '/dashboard' || location.pathname === '/' || location.pathname === '/app'
       : location.pathname.startsWith(item.path)
   );
 
@@ -23,7 +30,84 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
     title = 'Create an Event';
   }
 
-  // Generate initials for avatar
+  // Determine contextual action button based on current route
+  const getContextualAction = () => {
+    const path = location.pathname;
+    if (path === '/dashboard' || path === '/events') {
+      return (
+        <Button
+          onClick={() => navigate('/events/new')}
+          variant="primary"
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
+        >
+          Create Event
+        </Button>
+      );
+    }
+    if (path === '/planner') {
+      return (
+        <Button
+          onClick={() => {
+            const composer = document.getElementById('planner-prompt-input');
+            if (composer) composer.focus();
+          }}
+          variant="primary"
+          size="sm"
+          leftIcon={<Sparkles className="w-3.5 h-3.5" />}
+        >
+          New Blueprint
+        </Button>
+      );
+    }
+    if (path === '/budget') {
+      return (
+        <Button
+          onClick={() => {
+            const btn = document.getElementById('open-add-expense-modal');
+            if (btn) btn.click();
+          }}
+          variant="primary"
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
+        >
+          Add Expense
+        </Button>
+      );
+    }
+    if (path === '/timeline') {
+      return (
+        <Button
+          onClick={() => {
+            const input = document.getElementById('quick-add-task-input');
+            if (input) input.focus();
+          }}
+          variant="primary"
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
+        >
+          Add Task
+        </Button>
+      );
+    }
+    if (path === '/vendors') {
+      return (
+        <Button
+          onClick={() => {
+            const btn = document.getElementById('open-add-vendor-guest-modal');
+            if (btn) btn.click();
+          }}
+          variant="primary"
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
+        >
+          Add Partner
+        </Button>
+      );
+    }
+    return null;
+  };
+
   const initials = user?.full_name
     ? user.full_name
         .split(' ')
@@ -34,66 +118,55 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
     : 'PL';
 
   return (
-    <header className="h-16 bg-surface-card border-b border-surface-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-      {/* Left: Mobile Menu Toggle & Title / Breadcrumb */}
+    <header className="h-14 bg-surface-card/90 backdrop-blur-md border-b border-surface-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors">
+      {/* Left: Mobile Toggle & Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggleMobileNav}
-          className="lg:hidden p-2 rounded-lg text-navy-600 hover:text-navy-900 hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          className="lg:hidden p-1.5 rounded-lg text-navy-600 dark:text-[#A5B0A6] hover:bg-surface-subtle focus-visible:outline-none"
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2">
-          <nav aria-label="Breadcrumbs" className="hidden sm:flex items-center gap-1.5 text-xs text-navy-400">
+          <nav aria-label="Breadcrumbs" className="hidden sm:flex items-center gap-1.5 text-xs text-navy-500 dark:text-[#A5B0A6]">
             <span>Planova</span>
             <span>/</span>
+            <span className="text-navy-700 dark:text-[#F3F4EF] font-medium">Workspace</span>
+            <span>/</span>
           </nav>
-          <h2 className="text-base sm:text-lg font-semibold text-navy-950 tracking-tight font-serif">
+          <h2 className="text-sm sm:text-base font-semibold text-navy-950 dark:text-[#F3F4EF] tracking-tight font-serif">
             {title}
           </h2>
         </div>
       </div>
 
-      {/* Right: Authenticated User Profile & Sign Out Action */}
-      <div className="flex items-center gap-3">
-        {user ? (
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2.5 pl-2 py-1">
-              <div
-                className="w-8 h-8 rounded-full bg-brand-800 text-brand-100 flex items-center justify-center text-xs font-semibold tracking-wider select-none"
-                aria-hidden="true"
-              >
-                {initials}
-              </div>
-              <div className="hidden sm:block text-left">
-                <p className="text-xs font-semibold text-navy-950 leading-tight">
-                  {user.full_name}
-                </p>
-                <p className="text-[11px] text-navy-500 font-normal leading-none mt-0.5 max-w-[160px] truncate">
-                  {user.email}
-                </p>
-              </div>
-            </div>
+      {/* Right: Quick Search + Contextual Action + ThemeToggle + Avatar */}
+      <div className="flex items-center gap-2.5">
+        {/* Quick Search Trigger */}
+        <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-surface-border text-navy-500 dark:text-[#A5B0A6] text-xs">
+          <Search className="w-3.5 h-3.5" />
+          <span>Quick Search</span>
+          <kbd className="font-mono text-[10px] px-1 py-0.5 rounded bg-surface-card border border-surface-border">
+            Ctrl+K
+          </kbd>
+        </div>
 
-            <button
-              type="button"
-              onClick={logout}
-              className="p-1.5 text-navy-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              title="Sign out of Planova"
-              aria-label="Sign out of Planova"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-navy-400" />
-            <span className="text-xs text-navy-500">Guest</span>
-          </div>
-        )}
+        {/* Contextual Action Button */}
+        <div className="hidden sm:block">
+          {getContextualAction()}
+        </div>
+
+        {/* Compact User Monogram Avatar */}
+        <div
+          onClick={() => navigate('/settings')}
+          className="w-7 h-7 rounded-full bg-brand-600 dark:bg-[#202820] dark:border dark:border-[#88B394]/40 text-white dark:text-[#88B394] flex items-center justify-center text-[11px] font-bold tracking-wider cursor-pointer select-none shadow-xs hover:ring-2 hover:ring-[#88B394]/30 transition-all"
+          title={user?.full_name ? `${user.full_name} (${user.email})` : 'User Profile'}
+        >
+          {initials}
+        </div>
       </div>
     </header>
   );

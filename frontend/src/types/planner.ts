@@ -9,7 +9,9 @@ export interface EventPlanRequest {
   budget: number | string;
   currency?: string;
   theme_preferences?: string;
+  special_requirements?: string;
   additional_requirements?: string;
+  prompt?: string;
 }
 
 export interface PlanBudgetItem {
@@ -62,5 +64,7 @@ export interface EventPlanResponse {
   assumptions: string[];
   disclaimer: string;
   model_used: string;
+  is_sample?: boolean;
+  notice?: string;
   generated_at: string;
 }

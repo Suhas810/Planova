@@ -69,13 +69,70 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Extract structured field validation error messages from an ApiError or Pydantic 422 response.
+ */
+export function extractFieldErrors(err: unknown): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (!err) return errors;
+
+  let rawData: unknown = null;
+  if (err instanceof ApiError && err.data) {
+    rawData = err.data;
+  } else if (typeof err === 'object' && 'data' in err && (err as { data: unknown }).data) {
+    rawData = (err as { data: unknown }).data;
+  }
+
+  if (rawData && typeof rawData === 'object') {
+    const detail = (rawData as { detail?: unknown }).detail;
+    if (Array.isArray(detail)) {
+      for (const item of detail) {
+        if (item && typeof item === 'object') {
+          const loc = (item as { loc?: unknown[] }).loc;
+          const msg = (item as { msg?: string }).msg;
+          if (Array.isArray(loc) && loc.length > 0 && typeof msg === 'string') {
+            const fieldName = String(loc[loc.length - 1]);
+            errors[fieldName] = msg;
+          }
+        }
+      }
+    }
+  }
+
+  // Also try parsing JSON if err.message was stringified JSON
+  if (Object.keys(errors).length === 0 && err instanceof Error && err.message) {
+    try {
+      const parsed = JSON.parse(err.message);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && Array.isArray(item.loc) && item.loc.length > 0 && item.msg) {
+            const fieldName = String(item.loc[item.loc.length - 1]);
+            errors[fieldName] = String(item.msg);
+          }
+        }
+      }
+    } catch {
+      // Not JSON, ignore
+    }
+  }
+
+  return errors;
+}
+
 class ApiClient {
   public baseUrl: string;
   private token: string | null = null;
   private onUnauthorizedCallback: (() => void) | null = null;
 
   constructor(baseUrl: string) {
-    this.baseUrl = baseUrl.replace(/\/+$/, '');
+    let clean = baseUrl.trim().replace(/\/+$/, '');
+    if (clean && !clean.startsWith('http://') && !clean.startsWith('https://')) {
+      clean = `https://${clean}`;
+    }
+    if (clean && !clean.endsWith('/api/v1')) {
+      clean = `${clean}/api/v1`;
+    }
+    this.baseUrl = clean;
   }
 
   public setToken(token: string | null): void {
@@ -167,7 +224,7 @@ class ApiClient {
       }
       const message = err instanceof Error ? err.message : 'Unknown network failure';
       throw new ApiError(
-        `Unable to reach Planova backend (${message}). Please ensure FastAPI is running at ${this.baseUrl}.`,
+        `Unable to reach Planova backend (${message}). Please ensure the service is running.`,
         0
       );
     } finally {
@@ -196,6 +253,20 @@ class ApiClient {
 
   async getCurrentUser(): Promise<User> {
     return this.request<User>('/auth/me');
+  }
+
+  async updateProfile(data: { full_name?: string; email?: string }): Promise<User> {
+    return this.request<User>('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async changePassword(data: { current_password: string; new_password: string }): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
@@ -245,6 +316,13 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify(payload),
     }, 60000);
+  }
+
+  async generateSamplePlan(payload: EventPlanRequest): Promise<EventPlanResponse> {
+    return this.request<EventPlanResponse>('/ai/plan/sample', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   }
 
   // --- Budget & Expenses ---

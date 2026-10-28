@@ -258,26 +258,26 @@ export function TimelinePage() {
       {/* Header & Event Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-navy-950 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-navy-950 dark:text-[#F2F4EF] tracking-tight">
             Preparation Timeline & Tasks
           </h1>
-          <p className="text-xs sm:text-sm text-navy-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-navy-500 dark:text-[#A7B2A8] mt-0.5">
             Actionable countdown checklists and milestone roadmaps synced to PostgreSQL.
           </p>
         </div>
 
         {events.length > 0 && (
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-navy-700 whitespace-nowrap">
+            <label className="text-xs font-semibold text-navy-700 dark:text-[#A7B2A8] whitespace-nowrap">
               Celebration:
             </label>
             <select
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="text-xs font-medium text-navy-900 bg-white border border-surface-border rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-brand-500/20 shadow-sm"
+              className="text-xs font-medium text-navy-900 dark:text-[#F2F4EF] bg-surface-card dark:bg-[#191F1A] border border-surface-border dark:border-[#303A32] rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#7FA88A]/20 shadow-sm outline-none"
             >
               {events.map((evt) => (
-                <option key={evt.id} value={evt.id}>
+                <option key={evt.id} value={evt.id} className="bg-surface-card dark:bg-[#191F1A] text-navy-900 dark:text-[#F2F4EF]">
                   {evt.title} ({evt.date})
                 </option>
               ))}
@@ -297,18 +297,18 @@ export function TimelinePage() {
 
       {/* Feedback banner */}
       {feedback && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2 animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-3 bg-emerald-50 dark:bg-[#24392B] border border-emerald-200 dark:border-[#303A32] text-emerald-800 dark:text-[#7FA88A] rounded-xl text-xs flex items-center gap-2 animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#7FA88A] shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
 
       {/* Error banner */}
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-start gap-2.5 animate-fadeIn">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+        <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-300 rounded-xl text-xs flex items-start gap-2.5 animate-fadeIn">
+          <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-rose-900">Task Service Notice</p>
+            <p className="font-semibold text-rose-900 dark:text-rose-200">Task Service Notice</p>
             <p className="mt-0.5">{error}</p>
           </div>
         </div>
@@ -323,8 +323,8 @@ export function TimelinePage() {
           onAction={() => navigate('/events/new')}
         />
       ) : loading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-navy-400">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-600 mb-2" />
+        <div className="flex flex-col items-center justify-center py-16 text-navy-400 dark:text-[#828E83]">
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600 dark:text-[#7FA88A] mb-2" />
           <p className="text-xs">Loading task countdowns and milestones...</p>
         </div>
       ) : (
@@ -332,36 +332,36 @@ export function TimelinePage() {
           {/* Progress Overview Banner */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <Card className="p-4">
-              <p className="text-xs text-navy-500 font-semibold uppercase tracking-wider">
+              <p className="text-xs text-navy-500 dark:text-[#828E83] font-semibold uppercase tracking-wider">
                 Total Tasks
               </p>
-              <h3 className="text-2xl font-bold text-navy-950 mt-1">{totalTasks}</h3>
+              <h3 className="text-2xl font-bold text-navy-950 dark:text-[#F2F4EF] mt-1">{totalTasks}</h3>
             </Card>
 
             <Card className="p-4">
-              <p className="text-xs text-navy-500 font-semibold uppercase tracking-wider">
+              <p className="text-xs text-navy-500 dark:text-[#828E83] font-semibold uppercase tracking-wider">
                 Pending Actions
               </p>
-              <h3 className="text-2xl font-bold text-amber-600 mt-1">{pendingCount}</h3>
+              <h3 className="text-2xl font-bold text-amber-600 dark:text-[#D6B887] mt-1">{pendingCount}</h3>
             </Card>
 
             <Card className="p-4">
-              <p className="text-xs text-navy-500 font-semibold uppercase tracking-wider">
+              <p className="text-xs text-navy-500 dark:text-[#828E83] font-semibold uppercase tracking-wider">
                 Completed
               </p>
-              <h3 className="text-2xl font-bold text-emerald-600 mt-1">{completedCount}</h3>
+              <h3 className="text-2xl font-bold text-emerald-600 dark:text-[#7FA88A] mt-1">{completedCount}</h3>
             </Card>
 
             <Card className="p-4">
-              <p className="text-xs text-navy-500 font-semibold uppercase tracking-wider">
+              <p className="text-xs text-navy-500 dark:text-[#828E83] font-semibold uppercase tracking-wider">
                 Checklist Progress
               </p>
               <div className="flex items-center gap-2 mt-1">
-                <h3 className="text-2xl font-bold text-brand-600">{progressPercent}%</h3>
+                <h3 className="text-2xl font-bold text-brand-600 dark:text-[#7FA88A]">{progressPercent}%</h3>
               </div>
-              <div className="w-full bg-navy-100 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div className="w-full bg-navy-100 dark:bg-[#202821] h-1.5 rounded-full mt-2 overflow-hidden">
                 <div
-                  className="bg-brand-600 h-full transition-all duration-300 rounded-full"
+                  className="bg-brand-600 dark:bg-[#7FA88A] h-full transition-all duration-300 rounded-full"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -369,14 +369,16 @@ export function TimelinePage() {
           </div>
 
           {/* Task Actions & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-surface-border">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-card dark:bg-[#191F1A] p-4 rounded-xl border border-surface-border dark:border-[#303A32]">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-surface-border p-0.5 bg-navy-50 text-xs">
+              <div className="inline-flex rounded-lg border border-surface-border dark:border-[#303A32] p-0.5 bg-surface-subtle dark:bg-[#101411] text-xs">
                 <button
                   type="button"
                   onClick={() => setStatusFilter('all')}
                   className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'all' ? 'bg-white text-navy-950 shadow-sm' : 'text-navy-600 hover:text-navy-900'
+                    statusFilter === 'all'
+                      ? 'bg-surface-card dark:bg-[#24392B] text-navy-950 dark:text-[#F2F4EF] shadow-sm'
+                      : 'text-navy-600 dark:text-[#A7B2A8] hover:text-navy-900 dark:hover:text-[#F2F4EF]'
                   }`}
                 >
                   All ({totalTasks})
@@ -385,7 +387,9 @@ export function TimelinePage() {
                   type="button"
                   onClick={() => setStatusFilter('pending')}
                   className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'pending' ? 'bg-white text-navy-950 shadow-sm' : 'text-navy-600 hover:text-navy-900'
+                    statusFilter === 'pending'
+                      ? 'bg-surface-card dark:bg-[#24392B] text-navy-950 dark:text-[#F2F4EF] shadow-sm'
+                      : 'text-navy-600 dark:text-[#A7B2A8] hover:text-navy-900 dark:hover:text-[#F2F4EF]'
                   }`}
                 >
                   Pending ({pendingCount})
@@ -394,7 +398,9 @@ export function TimelinePage() {
                   type="button"
                   onClick={() => setStatusFilter('completed')}
                   className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                    statusFilter === 'completed' ? 'bg-white text-navy-950 shadow-sm' : 'text-navy-600 hover:text-navy-900'
+                    statusFilter === 'completed'
+                      ? 'bg-surface-card dark:bg-[#24392B] text-navy-950 dark:text-[#F2F4EF] shadow-sm'
+                      : 'text-navy-600 dark:text-[#A7B2A8] hover:text-navy-900 dark:hover:text-[#F2F4EF]'
                   }`}
                 >
                   Completed ({completedCount})
@@ -404,10 +410,10 @@ export function TimelinePage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'priority' | 'due_date')}
-                className="text-xs text-navy-700 bg-white border border-surface-border rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-brand-500/20"
+                className="text-xs text-navy-700 dark:text-[#F2F4EF] bg-surface-card dark:bg-[#101411] border border-surface-border dark:border-[#303A32] rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[#7FA88A]/20 outline-none"
               >
-                <option value="priority">Sort: Highest Priority</option>
-                <option value="due_date">Sort: Due Date</option>
+                <option value="priority" className="bg-surface-card dark:bg-[#191F1A]">Sort: Highest Priority</option>
+                <option value="due_date" className="bg-surface-card dark:bg-[#191F1A]">Sort: Due Date</option>
               </select>
             </div>
 
@@ -416,11 +422,12 @@ export function TimelinePage() {
                 onClick={() => navigate('/planner')}
                 variant="outline"
                 size="sm"
-                leftIcon={<Sparkles className="w-3.5 h-3.5 text-purple-600" />}
+                leftIcon={<Sparkles className="w-3.5 h-3.5 text-brand-600 dark:text-[#7FA88A]" />}
               >
                 AI Planner Import
               </Button>
               <Button
+                id="quick-add-task-input"
                 onClick={() => setIsAddOpen(true)}
                 variant="primary"
                 size="sm"
@@ -439,21 +446,21 @@ export function TimelinePage() {
                   key={task.id}
                   className={`p-4 rounded-xl border transition-all flex items-start justify-between gap-4 ${
                     task.is_completed
-                      ? 'bg-navy-50/50 border-navy-100 opacity-70'
-                      : 'bg-white border-surface-border hover:border-brand-200 shadow-sm'
+                      ? 'bg-surface-subtle/50 dark:bg-[#191F1A]/50 border-surface-border dark:border-[#303A32] opacity-75'
+                      : 'bg-surface-card dark:bg-[#191F1A] border-surface-border dark:border-[#303A32] hover:border-brand-500/40 dark:hover:border-[#7FA88A]/40 shadow-sm'
                   }`}
                 >
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <button
                       type="button"
                       onClick={() => handleToggleComplete(task)}
-                      className="mt-0.5 text-navy-400 hover:text-brand-600 transition-colors shrink-0"
+                      className="mt-0.5 text-navy-400 hover:text-brand-600 dark:hover:text-[#7FA88A] transition-colors shrink-0"
                       title={task.is_completed ? 'Mark pending' : 'Mark completed'}
                     >
                       {task.is_completed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#7FA88A]" />
                       ) : (
-                        <Circle className="w-5 h-5 text-navy-300 hover:text-brand-600" />
+                        <Circle className="w-5 h-5 text-navy-300 dark:text-[#828E83] hover:text-brand-600 dark:hover:text-[#7FA88A]" />
                       )}
                     </button>
 
@@ -461,22 +468,22 @@ export function TimelinePage() {
                       <p
                         className={`text-sm font-semibold truncate ${
                           task.is_completed
-                            ? 'line-through text-navy-400'
-                            : 'text-navy-950'
+                            ? 'line-through text-navy-400 dark:text-[#828E83]'
+                            : 'text-navy-950 dark:text-[#F2F4EF]'
                         }`}
                       >
                         {task.title}
                       </p>
 
                       {task.description && (
-                        <p className="text-xs text-navy-500 leading-relaxed">
+                        <p className="text-xs text-navy-500 dark:text-[#A7B2A8] leading-relaxed">
                           {task.description}
                         </p>
                       )}
 
                       <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
                         {task.category && (
-                          <span className="bg-navy-100 text-navy-700 px-2 py-0.5 rounded font-medium">
+                          <span className="bg-navy-100 dark:bg-[#202821] text-navy-700 dark:text-[#A7B2A8] px-2 py-0.5 rounded font-medium border border-navy-200 dark:border-[#303A32]">
                             {task.category}
                           </span>
                         )}
@@ -484,18 +491,18 @@ export function TimelinePage() {
                         <span
                           className={`font-semibold uppercase px-2 py-0.5 rounded text-[10px] ${
                             task.priority === 'urgent'
-                              ? 'bg-rose-100 text-rose-700'
+                              ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50'
                               : task.priority === 'high'
-                              ? 'bg-amber-100 text-amber-700'
-                              : 'bg-navy-100 text-navy-600'
+                              ? 'bg-amber-100 dark:bg-[#2c2417] text-amber-800 dark:text-[#D6B887] border border-amber-200 dark:border-[#524128]'
+                              : 'bg-navy-100 dark:bg-[#202821] text-navy-600 dark:text-[#A7B2A8] border border-navy-200 dark:border-[#303A32]'
                           }`}
                         >
                           {task.priority}
                         </span>
 
                         {task.due_date && (
-                          <span className="flex items-center gap-1 text-navy-500">
-                            <Calendar className="w-3 h-3 text-navy-400" />
+                          <span className="flex items-center gap-1 text-navy-500 dark:text-[#828E83]">
+                            <Calendar className="w-3 h-3 text-navy-400 dark:text-[#828E83]" />
                             {formatDate(task.due_date)}
                           </span>
                         )}
@@ -507,7 +514,7 @@ export function TimelinePage() {
                     <button
                       type="button"
                       onClick={() => setEditingTask({ ...task })}
-                      className="p-1.5 text-navy-400 hover:text-brand-600 hover:bg-navy-100 rounded"
+                      className="p-1.5 text-navy-400 dark:text-[#828E83] hover:text-brand-600 dark:hover:text-[#7FA88A] hover:bg-navy-100 dark:hover:bg-[#202821] rounded"
                       title="Edit Task"
                     >
                       <Edit3 className="w-4 h-4" />
@@ -515,7 +522,7 @@ export function TimelinePage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteTask(task.id)}
-                      className="p-1.5 text-navy-400 hover:text-rose-600 hover:bg-rose-50 rounded"
+                      className="p-1.5 text-navy-400 dark:text-[#828E83] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded"
                       title="Delete Task"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -526,11 +533,11 @@ export function TimelinePage() {
             </div>
           ) : (
             <Card className="p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-[#24392B] text-brand-600 dark:text-[#7FA88A] flex items-center justify-center mx-auto border border-brand-100 dark:border-[#303A32]">
                 <ListTodo className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-navy-900">No tasks found</h3>
-              <p className="text-xs text-navy-500 max-w-sm mx-auto">
+              <h3 className="text-base font-bold text-navy-900 dark:text-[#F2F4EF]">No tasks found</h3>
+              <p className="text-xs text-navy-500 dark:text-[#A7B2A8] max-w-sm mx-auto">
                 There are no tasks matching your filter. Add a new task manually or import a customized checklist from the AI Planner.
               </p>
               <div className="pt-2 flex items-center justify-center gap-2">
@@ -546,7 +553,7 @@ export function TimelinePage() {
                   onClick={() => navigate('/planner')}
                   variant="outline"
                   size="sm"
-                  leftIcon={<Sparkles className="w-3.5 h-3.5 text-purple-600" />}
+                  leftIcon={<Sparkles className="w-3.5 h-3.5 text-brand-600 dark:text-[#7FA88A]" />}
                 >
                   Generate with AI
                 </Button>
@@ -558,28 +565,28 @@ export function TimelinePage() {
 
       {/* Add Task Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-navy-100">
-              <h3 className="text-base font-bold text-navy-900">Add Checklist Task</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fadeIn backdrop-blur-xs">
+          <div className="bg-surface-card dark:bg-[#191F1A] border border-surface-border dark:border-[#303A32] text-navy-950 dark:text-[#F2F4EF] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-surface-border dark:border-[#303A32]">
+              <h3 className="text-base font-bold text-navy-950 dark:text-[#F2F4EF]">Add Checklist Task</h3>
               <button
                 type="button"
                 onClick={() => setIsAddOpen(false)}
-                className="text-navy-400 hover:text-navy-700"
+                className="text-navy-400 hover:text-navy-700 dark:hover:text-[#F2F4EF]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {taskError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 rounded-lg text-xs">
                 {taskError}
               </div>
             )}
 
             <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Task Title</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Task Title</label>
                 <Input
                   placeholder="e.g. Schedule floral centerpiece tasting"
                   value={newTask.title}
@@ -590,7 +597,7 @@ export function TimelinePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-navy-800 mb-1">Category</label>
+                  <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Category</label>
                   <Input
                     placeholder="e.g. Catering, Decor"
                     value={newTask.category || ''}
@@ -598,7 +605,7 @@ export function TimelinePage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-navy-800 mb-1">Priority</label>
+                  <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Priority</label>
                   <Select
                     value={newTask.priority || 'medium'}
                     onChange={(e) =>
@@ -610,7 +617,7 @@ export function TimelinePage() {
               </div>
 
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Due Date (Optional)</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Due Date (Optional)</label>
                 <Input
                   type="date"
                   value={newTask.due_date ? newTask.due_date.split('T')[0] : ''}
@@ -620,17 +627,17 @@ export function TimelinePage() {
               </div>
 
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Notes / Description</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Notes / Description</label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Confirm guest allergies and dietary requests beforehand"
                   value={newTask.description || ''}
                   onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-                  className="w-full text-xs text-navy-900 bg-white border border-surface-border rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full text-xs text-navy-900 dark:text-[#F2F4EF] bg-surface-card dark:bg-[#101411] border border-input-border dark:border-[#303A32] rounded-lg p-2.5 placeholder:text-navy-400 dark:placeholder:text-[#828E83] focus:outline-none focus:ring-2 focus:ring-[#7FA88A]/25 focus:border-[#7FA88A]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-surface-border dark:border-[#303A32]">
                 <Button
                   type="button"
                   variant="ghost"
@@ -657,28 +664,28 @@ export function TimelinePage() {
 
       {/* Edit Task Modal */}
       {editingTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-navy-100">
-              <h3 className="text-base font-bold text-navy-900">Edit Task</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fadeIn backdrop-blur-xs">
+          <div className="bg-surface-card dark:bg-[#191F1A] border border-surface-border dark:border-[#303A32] text-navy-950 dark:text-[#F2F4EF] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-surface-border dark:border-[#303A32]">
+              <h3 className="text-base font-bold text-navy-950 dark:text-[#F2F4EF]">Edit Task</h3>
               <button
                 type="button"
                 onClick={() => setEditingTask(null)}
-                className="text-navy-400 hover:text-navy-700"
+                className="text-navy-400 hover:text-navy-700 dark:hover:text-[#F2F4EF]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {taskError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+              <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 rounded-lg text-xs">
                 {taskError}
               </div>
             )}
 
             <form onSubmit={handleUpdateSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Task Title</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Task Title</label>
                 <Input
                   value={editingTask.title}
                   onChange={(e) => setEditingTask({ ...editingTask, title: e.target.value })}
@@ -688,14 +695,14 @@ export function TimelinePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-navy-800 mb-1">Category</label>
+                  <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Category</label>
                   <Input
                     value={editingTask.category || ''}
                     onChange={(e) => setEditingTask({ ...editingTask, category: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-navy-800 mb-1">Priority</label>
+                  <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Priority</label>
                   <Select
                     value={editingTask.priority}
                     onChange={(e) =>
@@ -707,7 +714,7 @@ export function TimelinePage() {
               </div>
 
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Due Date</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Due Date</label>
                 <Input
                   type="date"
                   value={editingTask.due_date ? editingTask.due_date.split('T')[0] : ''}
@@ -719,16 +726,16 @@ export function TimelinePage() {
               </div>
 
               <div>
-                <label className="block font-medium text-navy-800 mb-1">Notes</label>
+                <label className="block font-medium text-navy-800 dark:text-[#A7B2A8] mb-1">Notes</label>
                 <textarea
                   rows={2}
                   value={editingTask.description || ''}
                   onChange={(e) => setEditingTask({ ...editingTask, description: e.target.value })}
-                  className="w-full text-xs text-navy-900 bg-white border border-surface-border rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full text-xs text-navy-900 dark:text-[#F2F4EF] bg-surface-card dark:bg-[#101411] border border-input-border dark:border-[#303A32] rounded-lg p-2.5 placeholder:text-navy-400 dark:placeholder:text-[#828E83] focus:outline-none focus:ring-2 focus:ring-[#7FA88A]/25 focus:border-[#7FA88A]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-navy-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-surface-border dark:border-[#303A32]">
                 <Button
                   type="button"
                   variant="ghost"

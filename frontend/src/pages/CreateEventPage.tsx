@@ -161,7 +161,7 @@ export function CreateEventPage() {
           variant="ghost"
           size="sm"
           leftIcon={<ArrowLeft className="w-4 h-4" />}
-          className="text-navy-600 hover:text-navy-900"
+          className="text-navy-600 dark:text-[#A7B2A8] hover:text-navy-900 dark:hover:text-[#F2F4EF]"
         >
           Back to Events
         </Button>
@@ -169,17 +169,17 @@ export function CreateEventPage() {
 
       {/* Success View */}
       {createdEvent ? (
-        <Card className="border-emerald-200 bg-emerald-50/30 p-6 sm:p-8 text-center space-y-5 animate-fadeIn">
-          <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+        <Card className="border-emerald-200 dark:border-[#7FA88A]/40 bg-emerald-50/30 dark:bg-[#1E3325]/50 p-6 sm:p-8 text-center space-y-5 animate-fadeIn">
+          <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-[#1E3325] text-emerald-600 dark:text-[#7FA88A] flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-navy-900">
+            <h2 className="text-xl font-bold text-navy-900 dark:text-[#F2F4EF]">
               Celebration Successfully Created!
             </h2>
-            <p className="text-sm text-navy-600 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-navy-600 dark:text-[#A7B2A8] mt-1 max-w-md mx-auto">
               "{createdEvent.title}" is persisted in the database with an authoritative budget of{' '}
-              <strong className="text-navy-900">
+              <strong className="text-navy-900 dark:text-[#F2F4EF]">
                 {createdEvent.currency} {Number(createdEvent.budget_total).toLocaleString()}
               </strong>.
             </p>
@@ -215,7 +215,7 @@ export function CreateEventPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2 mb-1">
-              <span className="p-1.5 rounded-lg bg-brand-50 text-brand-600">
+              <span className="p-1.5 rounded-lg bg-brand-50 dark:bg-[#24392B] dark:border dark:border-[#7FA88A]/30 text-brand-600 dark:text-[#7FA88A]">
                 <Sparkles className="w-5 h-5" />
               </span>
               <CardTitle>Create a New Event</CardTitle>
@@ -227,10 +227,10 @@ export function CreateEventPage() {
 
           <CardContent>
             {submitError && (
-              <div className="p-4 mb-5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-start gap-2.5 animate-fadeIn">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <div className="p-4 mb-5 bg-rose-50 dark:bg-[#271415] border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 rounded-xl text-xs flex items-start gap-2.5 animate-fadeIn">
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-rose-900">Unable to save celebration</p>
+                  <p className="font-semibold text-rose-900 dark:text-rose-200">Unable to save celebration</p>
                   <p className="mt-0.5">{submitError}</p>
                 </div>
               </div>
@@ -320,7 +320,7 @@ export function CreateEventPage() {
 
               {/* Notes / Special Instructions */}
               <div>
-                <label className="block text-xs font-semibold text-navy-800 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-navy-800 dark:text-[#A7B2A8] uppercase tracking-wider mb-1.5">
                   Planning Notes & Themes
                 </label>
                 <div className="relative">
@@ -330,24 +330,24 @@ export function CreateEventPage() {
                     placeholder="e.g. Sunset cocktail attire, vegetarian menu options preferred..."
                     value={formData.notes || ''}
                     onChange={handleChange}
-                    className="w-full text-xs text-navy-900 bg-white border border-surface-border rounded-lg p-3 placeholder:text-navy-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all resize-none"
+                    className="w-full text-xs text-navy-900 dark:text-[#F2F4EF] bg-surface-card border border-input-border dark:border-surface-border rounded-lg p-3 placeholder:text-navy-500 dark:placeholder:text-[#828E83] focus:outline-none focus:ring-2 focus:ring-[#7FA88A]/30 focus:border-[#7FA88A] transition-all resize-none"
                   />
-                  <div className="absolute right-3 bottom-3 pointer-events-none text-navy-300">
+                  <div className="absolute right-3 bottom-3 pointer-events-none text-navy-400 dark:text-[#828E83]">
                     <FileText className="w-4 h-4" />
                   </div>
                 </div>
               </div>
 
               {/* Info Banner */}
-              <div className="p-3.5 rounded-xl bg-brand-50/50 border border-brand-100 flex items-start gap-2.5 text-xs text-navy-600">
-                <Info className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-brand-50/50 dark:bg-[#202821] border border-brand-100 dark:border-[#303A32] flex items-start gap-2.5 text-xs text-navy-600 dark:text-[#A7B2A8]">
+                <Info className="w-4 h-4 text-brand-600 dark:text-[#7FA88A] shrink-0 mt-0.5" />
                 <p>
                   Creating this event establishes the project record in your database. Next, you can use the AI Planner to synthesize budgets, milestone timelines, and vendor requirements.
                 </p>
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-navy-100">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-surface-border">
                 <Button
                   type="button"
                   variant="ghost"

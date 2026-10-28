@@ -30,15 +30,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 focus-visible:ring-brand-500 shadow-sm',
+        'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 dark:bg-[#7FA88A] dark:text-[#101411] dark:hover:bg-[#96B9A0] dark:active:bg-[#7FA88A] focus-visible:ring-brand-500 shadow-sm font-semibold',
       secondary:
-        'bg-navy-100 text-navy-800 hover:bg-navy-200 active:bg-navy-300 focus-visible:ring-navy-400',
+        'bg-surface-subtle text-navy-800 dark:text-[#F2F4EF] hover:bg-surface-border active:opacity-90 focus-visible:ring-brand-500 border border-transparent dark:border-surface-border',
       outline:
-        'border border-navy-200 bg-white text-navy-800 hover:bg-navy-50 active:bg-navy-100 focus-visible:ring-brand-500 shadow-sm',
+        'border border-surface-border bg-surface-card text-navy-800 dark:text-[#F2F4EF] hover:bg-surface-subtle active:opacity-90 focus-visible:ring-brand-500 shadow-xs',
       ghost:
-        'text-navy-600 hover:bg-navy-100 hover:text-navy-900 active:bg-navy-200 focus-visible:ring-brand-500',
+        'text-navy-700 dark:text-[#A7B2A8] hover:bg-surface-subtle hover:text-navy-950 dark:hover:text-[#F2F4EF] active:opacity-90 focus-visible:ring-brand-500',
       danger:
-        'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-500 shadow-sm',
+        'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 dark:bg-rose-700 dark:hover:bg-rose-600 focus-visible:ring-rose-500 shadow-sm',
     };
 
     const sizes = {

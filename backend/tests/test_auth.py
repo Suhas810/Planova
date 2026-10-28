@@ -202,3 +202,61 @@ def test_forgot_password_endpoint():
     })
     assert response.status_code == 200
     assert "instructions" in response.json()["message"].lower()
+
+
+def test_update_me_profile():
+    """Test updating user profile details via PUT /auth/me."""
+    signup_resp = client.post("/api/v1/auth/signup", json={
+        "email": "updateme@planova.ai",
+        "password": "Password123!",
+        "full_name": "Original Name",
+    })
+    token = signup_resp.json()["access_token"]
+
+    update_resp = client.put(
+        "/api/v1/auth/me",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"full_name": "Updated Name"},
+    )
+    assert update_resp.status_code == 200
+    assert update_resp.json()["full_name"] == "Updated Name"
+
+
+def test_change_password_success_and_login():
+    """Test updating account password and logging in with new credentials."""
+    signup_resp = client.post("/api/v1/auth/signup", json={
+        "email": "pwchange@planova.ai",
+        "password": "OldPassword123!",
+        "full_name": "Password User",
+    })
+    token = signup_resp.json()["access_token"]
+
+    # Wrong current password fails
+    fail_resp = client.post(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "current_password": "WrongPassword!",
+            "new_password": "BrandNewPassword123!",
+        },
+    )
+    assert fail_resp.status_code == 400
+
+    # Correct current password succeeds
+    success_resp = client.post(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "current_password": "OldPassword123!",
+            "new_password": "BrandNewPassword123!",
+        },
+    )
+    assert success_resp.status_code == 200
+
+    # Can now login with new password
+    login_resp = client.post("/api/v1/auth/login", json={
+        "email": "pwchange@planova.ai",
+        "password": "BrandNewPassword123!",
+    })
+    assert login_resp.status_code == 200
+

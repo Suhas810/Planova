@@ -3,27 +3,253 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  :root {
+    /* Surfaces */
+    --color-bg: 248 247 243; /* #F8F7F3 Warm Ivory page background */
+    --color-surface: 255 255 255; /* #FFFFFF Pure white card/input surface */
+    --color-surface-subtle: 243 241 234; /* #F3F1EA Elevated subtle surface */
+    --color-surface-elevated: 255 255 255;
+    --color-border: 222 220 211; /* #DEDCD3 Visible border */
+    --color-border-subtle: 235 233 226;
+    --color-border-focus: 49 86 66; /* #315642 Forest green focus ring */
+
+    /* Typography */
+    --color-text-primary: 37 40 32; /* #252820 Deep charcoal primary text (contrast 13.5:1) */
+    --color-text-secondary: 85 91 82; /* #555B52 Readable secondary text (contrast 5.8:1) */
+    --color-text-muted: 104 110 101; /* #686E65 Legible muted text (contrast 4.6:1) */
+
+    /* Accents */
+    --color-accent: 49 86 66; /* #315642 Forest green primary accent */
+    --color-accent-hover: 38 70 51; /* #264633 Accent hover */
+    --color-accent-subtle: 236 243 238; /* #ECF3EE Pale green tint */
+    --color-accent-text: 38 70 51;
+    --color-nav-selected: 236 243 238;
+    --color-warm-highlight: 180 130 60;
+
+    /* Form Inputs */
+    --color-input-bg: 255 255 255;
+    --color-input-text: 37 40 32;
+    --color-input-placeholder: 115 121 111; /* #73796F Distinguishable placeholder (4.8:1) */
+    --color-input-border: 205 202 193; /* #CDCA7C1 Clear boundary (2:1) */
+
+    /* Feedback */
+    --color-error-text: 168 34 34; /* #A82222 (contrast 5.9:1) */
+    --color-error-bg: 253 242 242; /* #FDF2F2 Pale red */
+    --color-error-border: 248 180 180; /* #F8B4B4 */
+
+    --color-success-text: 31 106 63;
+    --color-success-bg: 240 248 243;
+    --color-success-border: 187 227 202;
+
     color-scheme: light;
   }
-  
-  body {
-    @apply bg-surface-base text-navy-900 font-sans;
+
+  .dark,
+  :root.dark {
+    /* Surfaces */
+    --color-bg: 16 20 17; /* #101411 App background */
+    --color-sidebar: 20 26 21; /* #141A15 Sidebar */
+    --color-surface: 25 31 26; /* #191F1A Workspace surfaces */
+    --color-surface-subtle: 32 40 32; /* #202820 Elevated panels */
+    --color-surface-elevated: 32 40 32; /* #202820 */
+    --color-border: 48 58 50; /* #303A32 Borders */
+    --color-border-subtle: 40 49 42;
+    --color-border-focus: 136 179 148; /* #88B394 Focus ring */
+
+    /* Typography */
+    --color-text-primary: 243 244 239; /* #F3F4EF Primary text */
+    --color-text-secondary: 165 176 166; /* #A5B0A6 Secondary text */
+    --color-text-muted: 130 142 131; /* #828E83 Muted text */
+
+    /* Accents */
+    --color-accent: 136 179 148; /* #88B394 Primary accent */
+    --color-accent-hover: 160 196 167; /* #A0C4A7 Hover accent */
+    --color-accent-subtle: 32 40 32; /* #202820 Selected nav & containers */
+    --color-accent-text: 243 244 239;
+    --color-nav-selected: 32 40 32;
+    --color-warm-highlight: 215 183 124; /* #D7B77C Warning / warm highlight */
+
+    /* Form Inputs */
+    --color-input-bg: 25 31 26; /* #191F1A */
+    --color-input-text: 243 244 239; /* #F3F4EF */
+    --color-input-placeholder: 130 142 131;
+    --color-input-border: 48 58 50; /* #303A32 */
+
+    /* Feedback */
+    --color-error-text: 228 127 121; /* #E47F79 Error text */
+    --color-error-bg: 39 20 21;
+    --color-error-border: 127 29 29;
+
+    --color-success-text: 136 179 148;
+    --color-success-bg: 24 38 29;
+    --color-success-border: 48 78 57;
+
+    color-scheme: dark;
   }
 
-  /* Accessible focus outlines */
+  body {
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-text-primary));
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
+  }
+
+  /* Accessible focus outlines across all interactive elements */
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--color-bg)), 0 0 0 4px rgb(var(--color-border-focus));
+  }
+
+  /* Browser autofill stability: prevent invisible text on autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--color-input-text)) !important;
+    -webkit-box-shadow: 0 0 0px 1000px rgb(var(--color-input-bg)) inset !important;
+    box-shadow: 0 0 0px 1000px rgb(var(--color-input-bg)) inset !important;
+    transition: background-color 5000s ease-in-out 0s;
   }
 }
 
 @layer components {
-  /* Common card utility */
+  /* Reusable card surfaces */
   .card-base {
-    @apply bg-white border border-surface-border rounded-card shadow-card transition-shadow duration-150;
+    background-color: rgb(var(--color-surface));
+    border: 1px solid rgb(var(--color-border));
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px 0 rgba(27, 29, 34, 0.04), 0 1px 2px -1px rgba(27, 29, 34, 0.02);
+    transition-property: box-shadow, border-color;
+    transition-duration: 150ms;
   }
 
   .card-hoverable {
-    @apply card-base hover:shadow-card-hover hover:border-slate-300;
+    @apply card-base;
+  }
+  .card-hoverable:hover {
+    border-color: rgb(var(--color-accent) / 0.4);
+    box-shadow: 0 6px 14px -3px rgba(27, 29, 34, 0.07), 0 2px 4px -2px rgba(27, 29, 34, 0.03);
+  }
+
+  /* Universal form input styles */
+  .input-base {
+    background-color: rgb(var(--color-input-bg));
+    color: rgb(var(--color-input-text));
+    border: 1px solid rgb(var(--color-input-border));
+    border-radius: 0.5rem;
+    transition-property: border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+
+  .input-base::placeholder {
+    color: rgb(var(--color-input-placeholder));
+    opacity: 1;
+  }
+
+  .input-base:hover:not(:disabled) {
+    border-color: rgb(var(--color-accent));
+  }
+
+  .input-base:focus {
+    outline: none;
+    border-color: rgb(var(--color-border-focus));
+    box-shadow: 0 0 0 3px rgb(var(--color-border-focus) / 0.2);
+  }
+
+  .input-base:disabled {
+    background-color: rgb(var(--color-surface-subtle));
+    color: rgb(var(--color-text-muted));
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+/* Keyframe Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(1.04);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out both;
+}
+
+.animate-stagger-1 {
+  animation-delay: 80ms;
+}
+
+.animate-stagger-2 {
+  animation-delay: 160ms;
+}
+
+.animate-stagger-3 {
+  animation-delay: 240ms;
+}
+
+.animate-stagger-4 {
+  animation-delay: 340ms;
+}
+
+.animate-glow-pulse {
+  animation: pulseGlow 10s ease-in-out infinite;
+}
+
+/* Subtle dark grid background */
+.bg-grid-pattern {
+  background-size: 36px 36px;
+  background-image: 
+    linear-gradient(to right, rgba(49, 86, 66, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(49, 86, 66, 0.05) 1px, transparent 1px);
+}
+
+.dark .bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(127, 168, 138, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(127, 168, 138, 0.06) 1px, transparent 1px);
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

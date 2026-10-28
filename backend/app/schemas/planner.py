@@ -2,8 +2,8 @@
 
 from datetime import date as DateType, datetime, timezone
 from decimal import Decimal
-from typing import Optional
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal, Optional
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.event import EventType
 
@@ -13,7 +13,7 @@ class EventPlanRequest(BaseModel):
 
     event_type: EventType = Field(..., description="Category of event (wedding, corporate, birthday, etc.)")
     event_name: str = Field(..., min_length=3, max_length=150, description="Name or working title for the event")
-    event_date: DateType = Field(..., description="Target date of the celebration or gathering")
+    event_date: Optional[DateType] = Field(default=None, description="Target date, when known")
     location: Optional[str] = Field(default=None, max_length=200, description="City, region, or preferred venue setting")
     guest_count: int = Field(..., gt=0, le=10000, description="Expected attendee count (must be positive)")
     budget: Decimal = Field(..., ge=Decimal("0.00"), description="Total planned financial budget envelope")
@@ -21,12 +21,27 @@ class EventPlanRequest(BaseModel):
     theme_preferences: Optional[str] = Field(
         default=None,
         max_length=500,
-        description="Aesthetic preferences, colors, ambiance, or personal style ideas",
+        description="Aesthetic preferences, colors, ambiance, or personal style ideas (max 500 characters)",
+    )
+    style_preferences: Optional[str] = Field(default=None, max_length=500, description="Preferred event style")
+    color_palette: Optional[str] = Field(default=None, max_length=300, description="Preferred colors")
+    atmosphere_preferences: Optional[str] = Field(default=None, max_length=300, description="Desired atmosphere")
+    venue_preferences: Optional[str] = Field(default=None, max_length=500, description="Venue preferences")
+    catering_preferences: Optional[str] = Field(default=None, max_length=500, description="Food and catering preferences")
+    special_requirements: Optional[str] = Field(
+        default=None,
+        max_length=1000,
+        description="Dietary notes, technical AV requirements, accessibility, or special constraints (max 1000 characters)",
     )
     additional_requirements: Optional[str] = Field(
         default=None,
         max_length=1000,
-        description="Dietary notes, technical AV requirements, accessibility, or special constraints",
+        description="Dietary notes, technical AV requirements, accessibility, or special constraints (legacy alias, max 1000 characters)",
+    )
+    prompt: Optional[str] = Field(
+        default=None,
+        max_length=2000,
+        description="Free-form planning prompt, vision narrative, or detailed creative instructions (max 2000 characters)",
     )
 
     @field_validator("event_name")
@@ -41,6 +56,15 @@ class EventPlanRequest(BaseModel):
     @classmethod
     def validate_currency_uppercase(cls, v: str) -> str:
         return v.strip().upper()
+
+    @model_validator(mode="after")
+    def sync_requirements(self) -> "EventPlanRequest":
+        # Keep special_requirements and additional_requirements synchronized
+        if self.special_requirements and not self.additional_requirements:
+            self.additional_requirements = self.special_requirements
+        elif self.additional_requirements and not self.special_requirements:
+            self.special_requirements = self.additional_requirements
+        return self
 
 
 class PlanBudgetItem(BaseModel):
@@ -65,9 +89,20 @@ class PlanTaskItem(BaseModel):
     """Actionable task checklist item."""
 
     title: str = Field(..., description="Actionable checklist task title")
-    priority: str = Field(default="medium", description="Priority level: low, medium, high, urgent")
+    priority: Literal["low", "medium", "high", "urgent"] = Field(
+        default="medium", description="Priority level"
+    )
     category: str = Field(..., description="Associated planning category")
-    deadline_hint: Optional[str] = Field(default=None, description="Suggested timing or completion window")
+    deadline_hint: Optional[str] = Field(
+        default=None, min_length=1, description="Suggested timing or completion window"
+    )
+
+    @field_validator("deadline_hint")
+    @classmethod
+    def validate_deadline_hint(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not value.strip():
+            raise ValueError("Deadline hint cannot be blank.")
+        return value.strip() if value is not None else None
 
 
 class PlanVenueSuggestion(BaseModel):
@@ -93,6 +128,11 @@ class EventPlanResponse(BaseModel):
 
     event_summary: str = Field(..., description="Executive narrative summary of the event concept and vision")
     recommended_theme: str = Field(..., description="Synthesized creative theme, palette, and mood")
+    event_name: str = Field(..., description="Requested event name")
+    event_type: EventType = Field(..., description="Requested event category")
+    guest_count: int = Field(..., gt=0, description="Requested guest count")
+    event_date: Optional[DateType] = Field(default=None, description="Requested event date, if provided")
+    location: Optional[str] = Field(default=None, description="Requested location, if provided")
     total_estimated_budget: Decimal = Field(..., description="Sum of recommended line items or planned target")
     currency: str = Field(default="USD", description="Currency code for all monetary figures")
     budget_breakdown: list[PlanBudgetItem] = Field(default_factory=list, description="Category-by-category cost breakdown")
@@ -108,6 +148,9 @@ class EventPlanResponse(BaseModel):
         description="Safety and liability disclaimer",
     )
     model_used: str = Field(..., description="Identifier of the model used to generate this plan")
+    is_sample: bool = Field(default=False, description="Flag indicating whether this plan is sample/template data")
+    generation_status: Literal["live", "offline"] = Field(default="live", description="How the plan was generated")
+    notice: Optional[str] = Field(default=None, description="Optional informational or provider status notice")
     generated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         description="UTC timestamp of generation",

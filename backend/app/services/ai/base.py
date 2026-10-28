@@ -15,16 +15,16 @@ class AIServiceError(Exception):
 
 
 class AIConfigurationError(AIServiceError):
-    """Raised when required AI configuration (e.g. HF_TOKEN) is missing or misconfigured."""
+    """Raised when required AI configuration is missing or misconfigured."""
 
-    def __init__(self, message: str = "AI service is not configured. Hugging Face token is missing.") -> None:
+    def __init__(self, message: str = "AI service is not configured. OpenRouter API key is missing.") -> None:
         super().__init__(message=message, status_code=503)
 
 
 class AIProviderAuthenticationError(AIServiceError):
     """Raised when provider rejects credentials (HTTP 401 or 403)."""
 
-    def __init__(self, message: str = "AI provider rejected credentials. Check your Hugging Face token.") -> None:
+    def __init__(self, message: str = "AI provider rejected credentials. Check the OpenRouter API key.") -> None:
         super().__init__(message=message, status_code=503)
 
 
@@ -60,7 +60,7 @@ class BaseAIProvider(ABC):
     """
     Abstract interface for AI inference providers.
     
-    Allows swapping Hugging Face for OpenAI, Anthropic, or local inference
+    Allows swapping OpenRouter for other hosted or local inference providers
     without modifying application logic.
     """
 

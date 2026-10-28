@@ -12,7 +12,7 @@ Planova AI helps users plan celebrations and events with AI-generated recommenda
 - [x] **Phase 2: Frontend Foundation** — React 18, TypeScript, Vite, Tailwind CSS, Lucide icons, responsive layout, and theme tokens.
 - [x] **Phase 3: Backend Foundation** — FastAPI application, Pydantic v2 schemas, validation rules, CORS, and health monitoring endpoints.
 - [x] **Phase 4: Database Architecture & Migrations** — PostgreSQL & SQLite schema design, SQLAlchemy 2.x ORM models, Alembic migrations, and database session injection.
-- [x] **Phase 5: AI Integration** — Hugging Face Inference Providers integration for `Qwen/Qwen2.5-7B-Instruct` structured event plan generation, prompt engineering, output validation, and automated tests.
+- [x] **Phase 5: AI Integration** — OpenRouter integration for the free `google/gemma-4-31b-it:free` model, structured event plan generation, prompt engineering, output validation, and automated tests.
 - [x] **Phase 6: Full-Stack Integration & Authentication** — JWT authentication, scrypt password hashing, multi-tenant user data isolation, protected routes, and an editorial event-planning redesign (warm ivory, charcoal typography, and muted sage/forest-green accents).
 
 ---
@@ -60,7 +60,7 @@ Planova AI helps users plan celebrations and events with AI-generated recommenda
    cp .env.example .env
    ```
    Configure your credentials in `.env`:
-   - `HF_TOKEN`: Hugging Face user access token
+   - `OPENROUTER_API_KEY`: OpenRouter API key (backend only)
    - `SECRET_KEY`: A secure random secret key for signing JWTs
    - `DATABASE_URL`:
      - Local SQLite: `sqlite:///./planova.db`
@@ -134,6 +134,44 @@ npm run typecheck
 
 ---
 
-## 6. License
+## 6. Docker & Containerization
+
+Planova AI is fully containerized with production-ready Dockerfiles and `docker-compose.yml`.
+
+### Quick Start with Docker Compose
+```powershell
+# 1. Copy environment template and set your OPENROUTER_API_KEY
+Copy-Item .env.example .env
+
+# 2. Start PostgreSQL, FastAPI backend, and Nginx frontend
+docker compose up --build
+```
+
+- **Frontend Application:** [http://localhost:3000](http://localhost:3000)
+- **Backend API Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Database (PostgreSQL):** `localhost:5432`
+
+---
+
+## 7. Cloud Deployment (Render)
+
+Planova includes a complete `render.yaml` Blueprint specification for 1-click cloud deployment.
+
+### 1-Click Blueprint Deploy:
+1. Push your repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** -> **Blueprint**.
+3. Select your repository.
+4. Provide your `OPENROUTER_API_KEY` when prompted and click **Apply**.
+
+Render will automatically provision:
+- **Managed PostgreSQL Database** (`planova-db`)
+- **FastAPI Web Service** (`planova-backend`) with automatic database linking and Alembic migrations
+- **Vite React Static Site** (`planova-frontend`) with global CDN distribution and SPA routing
+
+For detailed manual setup, custom domains, and troubleshooting, see the [Deployment Guide](file:///c:/projects/Planova/docs/deployment.md).
+
+---
+
+## 8. License
 
 MIT

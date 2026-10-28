@@ -1,0 +1,31 @@
+# Root .dockerignore for Planova AI
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Backend
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/*.db
+backend/*.sqlite3
+backend/htmlcov/
+backend/.coverage
+*.pyc
+*.pyo
+
+# Root env files
+.env
+.env.*
+!.env.example

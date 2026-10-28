@@ -150,7 +150,7 @@ planova/
 │   │   │   └── ai/
 │   │   │       ├── __init__.py
 │   │   │       ├── base.py
-│   │   │       ├── huggingface_provider.py
+│   │   │       ├── openrouter_provider.py
 │   │   │       ├── prompts.py
 │   │   │       └── output_parser.py
 │   │   │

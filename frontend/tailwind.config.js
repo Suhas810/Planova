@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,53 +8,77 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Forest green primary branding (replacing generic violet)
+        // High-contrast, WCAG AA compliant semantic surfaces
+        surface: {
+          DEFAULT: 'rgb(var(--color-surface) / <alpha-value>)',
+          base: 'rgb(var(--color-bg) / <alpha-value>)',
+          card: 'rgb(var(--color-surface) / <alpha-value>)',
+          subtle: 'rgb(var(--color-surface-subtle) / <alpha-value>)',
+          elevated: 'rgb(var(--color-surface-elevated) / <alpha-value>)',
+          border: 'rgb(var(--color-border) / <alpha-value>)',
+          sidebar: 'rgb(var(--color-sidebar) / <alpha-value>)',
+          nav: 'rgb(var(--color-nav-selected) / <alpha-value>)',
+        },
+        // Semantic typography tokens with guaranteed contrast ratios
+        content: {
+          primary: 'rgb(var(--color-text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+        },
+        // Forest green primary branding & accents
         brand: {
-          50: '#f2f6f4',
-          100: '#e1ebe4',
-          200: '#c5d7cb',
-          300: '#9fbeab',
-          400: '#739f84',
-          500: '#518063',
-          600: '#3d674e', // Primary forest green accent
-          700: '#32533f',
-          800: '#294234',
-          900: '#22372c',
-          950: '#101e17',
+          50: '#F2F6F3',
+          100: '#E1EBE4',
+          200: '#C5D7CB',
+          300: '#9FBEAB',
+          400: '#7FA88A', // #7FA88A Primary accent
+          500: '#52946D',
+          600: '#315642', // Primary forest green accent in light mode
+          700: '#264633', // Accent hover in light mode
+          800: '#1F382A',
+          900: '#182C21',
+          950: '#0F1C15',
+          accent: 'rgb(var(--color-accent) / <alpha-value>)',
+          hover: 'rgb(var(--color-accent-hover) / <alpha-value>)',
+          selected: 'rgb(var(--color-nav-selected) / <alpha-value>)',
         },
         // Muted sage complementary palette
         sage: {
-          50: '#f7f9f7',
-          100: '#ecf1ed',
-          200: '#dbe4dc',
-          300: '#bed0c1',
-          400: '#9bb5a0',
-          500: '#79987f',
-          600: '#5d7a63',
-          700: '#4a614f',
-          800: '#3e4e41',
+          50: '#F7F9F7',
+          100: '#ECF1ED',
+          200: '#DBE4DC',
+          300: '#BED0C1',
+          400: '#9BB5A0',
+          500: '#79987F',
+          600: '#5D7A63',
+          700: '#4A614F',
+          800: '#3E4E41',
           900: '#354238',
         },
-        // Refined charcoal editorial typography (replaces bright blue navy)
-        navy: {
-          50: '#f8f8f9',
-          100: '#f1f1f3',
-          200: '#e3e4e7',
-          300: '#cacdd3',
-          400: '#9ba0ab',
-          500: '#717683',
-          600: '#525763',
-          700: '#3c404a',
-          800: '#282b32',
-          900: '#1b1d22', // Deep charcoal primary text
-          950: '#111317',
+        // Warm highlight palette
+        highlight: {
+          warm: 'rgb(var(--color-warm-highlight) / <alpha-value>)',
         },
-        // Warm ivory & cream surfaces
-        surface: {
-          base: '#fbf9f5', // Warm ivory background
-          card: '#ffffff',
-          subtle: '#f4f0e8', // Soft warm cream
-          border: '#e8e3d8', // Restrained warm border
+        // Refined charcoal editorial typography scale matching dark SaaS tokens
+        navy: {
+          50: '#F2F4EF',  // Dark mode near-white primary (#F2F4EF)
+          100: '#E8EAE6',
+          200: '#D5D8D2',
+          300: '#A7B2A8', // Secondary text (#A7B2A8)
+          400: '#828E83', // Muted text (#828E83)
+          500: '#686E65', // Light mode muted text
+          600: '#555B52', // Light mode secondary text
+          700: '#3D433A',
+          800: '#2D322A',
+          900: '#252820', // Light mode deep charcoal primary
+          950: '#101411', // Main dark page background (#101411)
+        },
+        // Form field token mappings
+        input: {
+          bg: 'rgb(var(--color-input-bg) / <alpha-value>)',
+          text: 'rgb(var(--color-input-text) / <alpha-value>)',
+          placeholder: 'rgb(var(--color-input-placeholder) / <alpha-value>)',
+          border: 'rgb(var(--color-input-border) / <alpha-value>)',
         },
       },
       fontFamily: {

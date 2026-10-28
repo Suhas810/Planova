@@ -1,7 +1,7 @@
 """Robust parser and validator for AI-generated event plan responses."""
 
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import json
 import re
 from typing import Any
@@ -69,62 +69,95 @@ def parse_model_plan_output(
     if not isinstance(data, dict):
         raise AIOutputParsingError("Model output JSON must be an object, not a list or scalar.")
 
-    # Apply defaults if model omitted root fields
-    data.setdefault("currency", request.currency)
-    data.setdefault("recommended_theme", request.theme_preferences or f"Classic {request.event_type.value.capitalize()}")
-    data.setdefault("event_summary", f"Custom planned blueprint for {request.event_name}.")
+    required_fields = (
+        "event_summary",
+        "recommended_theme",
+        "total_estimated_budget",
+        "currency",
+        "budget_breakdown",
+        "preparation_timeline",
+        "task_checklist",
+    )
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        raise AIOutputParsingError("AI response omitted required planning fields.")
+
+    if not isinstance(data["event_summary"], str) or not data["event_summary"].strip():
+        raise AIOutputParsingError("AI response has no event summary.")
+    if not isinstance(data["recommended_theme"], str) or not data["recommended_theme"].strip():
+        raise AIOutputParsingError("AI response has no recommended theme.")
+
+    target_budget = request.budget.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    try:
+        response_budget = Decimal(str(data["total_estimated_budget"])).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise AIOutputParsingError("AI response contains an invalid budget total.") from exc
+    if response_budget != target_budget:
+        raise AIOutputParsingError("AI response budget total does not match the requested budget.")
+    if str(data["currency"]).strip().upper() != request.currency:
+        raise AIOutputParsingError("AI response currency does not match the requested currency.")
+
     data["model_used"] = model_id
     data["generated_at"] = datetime.now(timezone.utc)
+    data["event_name"] = request.event_name
+    data["event_type"] = request.event_type
+    data["guest_count"] = request.guest_count
+    data["event_date"] = request.event_date
+    data["location"] = request.location
+    data["total_estimated_budget"] = target_budget
+    data["currency"] = request.currency
+    data["generation_status"] = "live"
+    data["is_sample"] = False
 
-    # Process and sanitize budget breakdown
     raw_budget_items = data.get("budget_breakdown")
+    if not isinstance(raw_budget_items, list) or not raw_budget_items:
+        raise AIOutputParsingError("AI response contains no budget allocations.")
+
     sanitized_budget_items: list[dict[str, Any]] = []
+    for item in raw_budget_items:
+        if not isinstance(item, dict) or not item.get("category") or not item.get("item_name"):
+            raise AIOutputParsingError("AI response contains an incomplete budget allocation.")
+        try:
+            amount = Decimal(str(item["estimated_amount"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        except (KeyError, InvalidOperation, TypeError, ValueError) as exc:
+            raise AIOutputParsingError("AI response contains an invalid budget allocation.") from exc
+        if not amount.is_finite() or amount < 0:
+            raise AIOutputParsingError("AI response contains a negative or invalid budget allocation.")
+        sanitized_budget_items.append({
+            "category": str(item["category"]).strip(),
+            "item_name": str(item["item_name"]).strip(),
+            "estimated_amount": amount,
+            "percentage_of_budget": None,
+            "notes": item.get("notes"),
+        })
 
-    if isinstance(raw_budget_items, list):
-        for item in raw_budget_items:
-            if not isinstance(item, dict):
-                continue
-            category = str(item.get("category", "General")).strip()
-            item_name = str(item.get("item_name", "Expense Allocation")).strip()
-            raw_amt = item.get("estimated_amount", 0.0)
-            try:
-                est_amount = Decimal(str(raw_amt))
-                if est_amount < 0:
-                    est_amount = Decimal("0.00")
-            except (InvalidOperation, TypeError, ValueError):
-                est_amount = Decimal("0.00")
-
-            sanitized_budget_items.append({
-                "category": category,
-                "item_name": item_name,
-                "estimated_amount": est_amount,
-                "percentage_of_budget": item.get("percentage_of_budget"),
-                "notes": item.get("notes"),
-            })
-
+    item_total = sum((item["estimated_amount"] for item in sanitized_budget_items), Decimal("0.00"))
+    remainder = target_budget - item_total
+    if abs(remainder) > Decimal("0.01"):
+        raise AIOutputParsingError("AI response allocations do not match the requested budget.")
+    final_amount = sanitized_budget_items[-1]["estimated_amount"] + remainder
+    if final_amount < 0:
+        raise AIOutputParsingError("AI response rounding would create a negative budget allocation.")
+    sanitized_budget_items[-1]["estimated_amount"] = final_amount
     data["budget_breakdown"] = sanitized_budget_items
 
-    # Compute or validate total estimated budget
-    raw_total = data.get("total_estimated_budget")
-    try:
-        if raw_total is not None:
-            total_budget = Decimal(str(raw_total))
-            if total_budget < 0:
-                total_budget = request.budget
-        else:
-            # Fall back to sum of items or user request budget
-            item_sum = sum((item["estimated_amount"] for item in sanitized_budget_items), Decimal("0.00"))
-            total_budget = item_sum if item_sum > 0 else request.budget
-    except (InvalidOperation, TypeError, ValueError):
-        total_budget = request.budget
+    if target_budget > 0:
+        for item in sanitized_budget_items:
+            item["percentage_of_budget"] = round(
+                float(item["estimated_amount"] / target_budget * 100), 1
+            )
+    else:
+        for item in sanitized_budget_items:
+            item["percentage_of_budget"] = 0.0
 
-    data["total_estimated_budget"] = total_budget
-
-    # Recompute item percentages if missing
-    if total_budget > Decimal("0.00"):
-        for item in data["budget_breakdown"]:
-            if item.get("percentage_of_budget") is None:
-                item["percentage_of_budget"] = round(float(item["estimated_amount"] / total_budget * 100), 1)
+    if not isinstance(data["preparation_timeline"], list) or not data["preparation_timeline"]:
+        raise AIOutputParsingError("AI response contains no preparation milestones.")
+    if not isinstance(data["task_checklist"], list) or not data["task_checklist"]:
+        raise AIOutputParsingError("AI response contains no actionable checklist.")
 
     # Ensure list fields are safe lists
     for list_field in (

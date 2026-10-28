@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { apiClient, toEventSummary } from './apiClient';
 import { EventResponse } from '../types/event';
+import { EventPlanRequest } from '../types/planner';
 
 describe('ApiClient Full-Stack Integration Client', () => {
   const originalFetch = globalThis.fetch;
@@ -128,7 +129,7 @@ describe('ApiClient Full-Stack Integration Client', () => {
       guest_experience_ideas: [],
       assumptions: [],
       disclaimer: 'Estimates only',
-      model_used: 'Qwen/Qwen2.5-7B-Instruct',
+      model_used: 'google/gemma-4-31b-it:free',
       generated_at: '2026-10-20T00:00:00Z',
     };
 
@@ -140,6 +141,68 @@ describe('ApiClient Full-Stack Integration Client', () => {
 
     const result = await apiClient.generatePlan(planRequest);
     expect(result.recommended_theme).toBe('Candlelit Rustic');
+  });
+
+  it('calls generateSamplePlan and returns curated offline blueprint', async () => {
+    const planRequest: EventPlanRequest = {
+      event_type: 'corporate',
+      event_name: 'Tech Summit 2026',
+      event_date: '2026-11-20',
+      location: 'Bangalore Innovation Hall',
+      guest_count: 250,
+      budget: 500000,
+      currency: 'INR',
+    };
+
+    const mockSamplePlan = {
+      event_summary: 'Bespoke corporate summit for 250 attendees.',
+      recommended_theme: 'Contemporary Innovation',
+      total_estimated_budget: 500000,
+      currency: 'INR',
+      budget_breakdown: [],
+      preparation_timeline: [],
+      task_checklist: [],
+      venue_suggestions: [],
+      vendor_recommendations: [],
+      food_and_decoration_ideas: [],
+      guest_experience_ideas: [],
+      assumptions: [],
+      disclaimer: 'Curated offline blueprint',
+      model_used: 'Planova Curated Rules Engine (Offline Mode)',
+      is_sample: true,
+      notice: 'Curated blueprint generated using Planova offline planning intelligence.',
+      generated_at: '2026-10-26T00:00:00Z',
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => mockSamplePlan,
+    });
+
+    const result = await apiClient.generateSamplePlan(planRequest);
+    expect(result.is_sample).toBe(true);
+    expect(result.currency).toBe('INR');
+    expect(result.model_used).toContain('Offline Mode');
+  });
+
+  it('generatePlan throws actionable error on 503 provider failure', async () => {
+    const planRequest: EventPlanRequest = {
+      event_type: 'birthday',
+      event_name: 'Birthday Party',
+      event_date: '2026-12-05',
+      guest_count: 60,
+      budget: 80000,
+      currency: 'INR',
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ detail: 'AI provider unavailable or unconfigured.' }),
+    });
+
+    await expect(apiClient.generatePlan(planRequest)).rejects.toThrow('AI provider unavailable or unconfigured.');
   });
 
   it('fetches budget summary with decimal-calculated fields', async () => {

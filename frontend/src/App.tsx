@@ -1,7 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './features/auth/AuthContext';
+import { ThemeProvider } from './features/theme/ThemeContext';
 import { ProtectedRoute, PublicOnlyRoute } from './components/layout/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -17,33 +19,42 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* Public-only authentication routes */}
-          <Route element={<PublicOnlyRoute />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          </Route>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            {/* 1. Public Landing Page */}
+            <Route path="/" element={<LandingPage />} />
 
-          {/* Protected application routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="events" element={<EventsPage />} />
-              <Route path="events/new" element={<CreateEventPage />} />
-              <Route path="planner" element={<PlannerPage />} />
-              <Route path="budget" element={<BudgetPage />} />
-              <Route path="timeline" element={<TimelinePage />} />
-              <Route path="vendors" element={<VendorsPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="*" element={<NotFoundPage />} />
+            {/* 2. Public-only authentication routes */}
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<SignupPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             </Route>
-          </Route>
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+
+            {/* 3. Protected application routes */}
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/events/new" element={<CreateEventPage />} />
+                <Route path="/planner" element={<PlannerPage />} />
+                <Route path="/budget" element={<BudgetPage />} />
+                <Route path="/timeline" element={<TimelinePage />} />
+                <Route path="/vendors" element={<VendorsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+
+            {/* 4. Global 404 Route */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

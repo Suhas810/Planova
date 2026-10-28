@@ -13,11 +13,11 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS Middleware configured for frontend origin and local dev
+# CORS Middleware configured for frontend origin, Render subdomains, and local dev
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://.*\.onrender\.com$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

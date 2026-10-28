@@ -29,25 +29,37 @@ class Settings:
 
     # CORS settings
     FRONTEND_ORIGIN: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
-    ALLOWED_ORIGINS: list[str] = [
-        FRONTEND_ORIGIN,
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ]
 
-    # Hugging Face AI settings
-    HF_TOKEN: str = os.getenv("HF_TOKEN", "")
-    HF_MODEL_ID: str = os.getenv("HF_MODEL_ID", "Qwen/Qwen2.5-7B-Instruct")
-    HF_API_BASE_URL: str = os.getenv("HF_API_BASE_URL", "https://router.huggingface.co/v1")
-    HF_TIMEOUT_SECONDS: float = float(os.getenv("HF_TIMEOUT_SECONDS", "45.0"))
-    HF_MAX_TOKENS: int = int(os.getenv("HF_MAX_TOKENS", "2500"))
-    HF_TEMPERATURE: float = float(os.getenv("HF_TEMPERATURE", "0.7"))
+    @property
+    def ALLOWED_ORIGINS(self) -> list[str]:
+        """Return allowed CORS origins supporting comma-separated env values and common ports."""
+        defaults = [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:80",
+        ]
+        origins = list(defaults)
+        if self.FRONTEND_ORIGIN:
+            for item in self.FRONTEND_ORIGIN.split(","):
+                clean = item.strip().rstrip("/")
+                if clean and clean not in origins:
+                    origins.append(clean)
+        return origins
+
+    # OpenRouter AI settings
+    OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
+    OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+    OPENROUTER_BASE_URL: str = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+    OPENROUTER_TIMEOUT_SECONDS: float = float(os.getenv("OPENROUTER_TIMEOUT_SECONDS", "45.0"))
+    OPENROUTER_MAX_TOKENS: int = int(os.getenv("OPENROUTER_MAX_TOKENS", "2500"))
+    OPENROUTER_TEMPERATURE: float = float(os.getenv("OPENROUTER_TEMPERATURE", "0.7"))
 
     @property
     def is_ai_configured(self) -> bool:
-        """Return True if a non-empty Hugging Face token is configured."""
-        return bool(self.HF_TOKEN and self.HF_TOKEN.strip())
-
+        """Return True if a non-empty OpenRouter API key is configured."""
+        return bool(self.OPENROUTER_API_KEY and self.OPENROUTER_API_KEY.strip())
 
     # Database settings
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
@@ -94,4 +106,3 @@ class Settings:
 
 
 settings = Settings()
-

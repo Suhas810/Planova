@@ -82,3 +82,30 @@ class ForgotPasswordResponse(BaseModel):
     message: str = Field(
         default="If an account matches that email address, reset instructions will be sent."
     )
+
+
+class UserUpdate(BaseModel):
+    """Payload for updating user profile information."""
+    full_name: Optional[str] = Field(None, min_length=2, max_length=150)
+    email: Optional[str] = Field(None, min_length=5, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_format(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        clean = v.strip().lower()
+        if not EMAIL_REGEX.match(clean):
+            raise ValueError("Invalid email address format.")
+        return clean
+
+
+class PasswordChangeRequest(BaseModel):
+    """Payload for changing account password."""
+    current_password: str = Field(..., min_length=8, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class MessageResponse(BaseModel):
+    """Generic message response."""
+    message: str

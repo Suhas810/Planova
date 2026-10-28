@@ -69,5 +69,33 @@ class UserRepository:
             return None
         return user
 
+    @staticmethod
+    def update_profile(
+        db: Session,
+        user: User,
+        full_name: Optional[str] = None,
+        email: Optional[str] = None,
+    ) -> User:
+        """Update user profile attributes and commit changes."""
+        if full_name is not None and full_name.strip():
+            user.full_name = full_name.strip()
+        if email is not None and email.strip():
+            user.email = email.strip().lower()
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        logger.info("Updated profile for user id=%s", user.id)
+        return user
+
+    @staticmethod
+    def change_password(db: Session, user: User, new_password: str) -> User:
+        """Hash and persist new password for the given user."""
+        user.hashed_password = get_password_hash(new_password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        logger.info("Password changed for user id=%s", user.id)
+        return user
+
 
 user_repository = UserRepository()

@@ -3,7 +3,6 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.core.config import settings
 from app.core.deps import get_current_user
 from app.models.user import User
 from app.schemas.planner import EventPlanRequest, EventPlanResponse
@@ -23,15 +22,30 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["AI Planner"])
 
 
+def _public_ai_error_message(exc: AIServiceError) -> str:
+    if isinstance(exc, AIConfigurationError):
+        return "Live AI planning is not configured. Configure the OpenRouter API key."
+    if isinstance(exc, AIProviderAuthenticationError):
+        return "OpenRouter rejected the configured API key. Verify the backend credentials."
+    if isinstance(exc, AIRateLimitError):
+        return "Live AI planning is rate limited or the free-model quota is exhausted. Please retry shortly."
+    if isinstance(exc, AITimeoutError):
+        return "Live AI planning timed out. Please retry."
+    if isinstance(exc, AIOutputParsingError):
+        return "The AI provider returned an invalid plan. No live plan was generated."
+    if isinstance(exc, AIProviderUnavailableError):
+        return "The configured free AI model is unavailable. Please retry later or use offline planning."
+    return "Live AI planning failed. No live plan was generated."
+
+
 @router.post(
     "/plan",
     response_model=EventPlanResponse,
     status_code=status.HTTP_200_OK,
     summary="Generate AI Event Plan",
     description=(
-        "Generate a structured, personalized event plan using the configured Hugging Face "
-        "inference model (Qwen/Qwen2.5-7B-Instruct). Produces estimated budgets, preparation "
-        "timelines, actionable task checklists, and vendor guidance."
+        "Generate a structured, personalized event plan using the configured free OpenRouter model. "
+        "Provider failures are returned as errors; use the explicit sample endpoint for offline plans."
     ),
 )
 async def generate_plan(
@@ -39,73 +53,35 @@ async def generate_plan(
     current_user: User = Depends(get_current_user),
 ) -> EventPlanResponse:
     """
-    Generate a personalized event plan using Hugging Face Inference Providers.
-    
-    Validates input parameters, invokes the AI provider, parses structured output,
-    and returns a typed EventPlanResponse.
+    Generate a personalized live plan.
     """
-    if not settings.is_ai_configured:
-        logger.warning("AI plan generation requested but HF_TOKEN is not configured.")
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI planning service is not configured. Hugging Face token is missing.",
-        )
-
     try:
-        plan = await planner_service.generate_event_plan(payload)
-        return plan
-
-    except AIConfigurationError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        )
-
-    except AIProviderAuthenticationError as exc:
-        logger.error("Upstream AI authentication error: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI provider authentication failure. Please check server credentials.",
-        )
-
-    except AIRateLimitError as exc:
-        logger.warning("AI provider rate limited: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=str(exc),
-        )
-
-    except AITimeoutError as exc:
-        logger.error("AI provider timed out: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="Upstream AI provider timed out while generating the event plan.",
-        )
-
-    except AIProviderUnavailableError as exc:
-        logger.error("AI provider unavailable: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        )
-
-    except AIOutputParsingError as exc:
-        logger.error("Failed to parse AI output: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="The AI model generated an invalid or incomplete response structure. Please try again.",
-        )
-
+        return await planner_service.generate_event_plan(payload)
     except AIServiceError as exc:
-        logger.error("AI service error (%d): %s", exc.status_code, exc.message)
+        logger.warning(
+            "Live plan generation failed (%s, HTTP %d).",
+            type(exc).__name__,
+            exc.status_code,
+        )
         raise HTTPException(
             status_code=exc.status_code,
-            detail=exc.message,
-        )
+            detail=_public_ai_error_message(exc),
+        ) from exc
 
-    except Exception as exc:
-        logger.exception("Unexpected error during AI plan generation: %s", str(exc))
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="An unexpected error occurred while generating the event plan.",
-        )
+
+@router.post(
+    "/plan/sample",
+    response_model=EventPlanResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Generate Sample Celebration Plan",
+    description=(
+        "Generate a tailored celebration plan using Planova's curated event intelligence rules. "
+        "Calculates exact decimal budgets, preparation timelines, and task checklists without external AI dependencies."
+    ),
+)
+async def generate_sample_plan(
+    payload: EventPlanRequest,
+    current_user: User = Depends(get_current_user),
+) -> EventPlanResponse:
+    """Generate a rich, deterministic celebration plan without calling external model providers."""
+    return planner_service.generate_sample_plan(payload)

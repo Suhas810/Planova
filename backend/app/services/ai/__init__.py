@@ -10,7 +10,7 @@ from app.services.ai.base import (
     AITimeoutError,
     BaseAIProvider,
 )
-from app.services.ai.huggingface_provider import HuggingFaceProvider
+from app.services.ai.openrouter_provider import OpenRouterProvider
 from app.services.ai.output_parser import extract_json_block, parse_model_plan_output
 from app.services.ai.prompts import (
     build_planner_messages,
@@ -27,7 +27,7 @@ __all__ = [
     "AIServiceError",
     "AITimeoutError",
     "BaseAIProvider",
-    "HuggingFaceProvider",
+    "OpenRouterProvider",
     "build_planner_messages",
     "build_system_prompt",
     "build_user_prompt",

@@ -12,18 +12,18 @@ The Planova AI backend is built with FastAPI. All v1 routes are mounted under `/
 
 ## 2. Authentication & AI Provider Security
 
-Planova AI communicates with Hugging Face Inference Providers exclusively from the backend.
+Planova AI communicates with OpenRouter exclusively from the backend.
 
-- Tokens (`HF_TOKEN`) are configured strictly in `backend/.env` and are never exposed to the frontend client.
+- Credentials (`OPENROUTER_API_KEY`) are configured strictly in the backend environment and are never exposed to the frontend client.
 - Authorization headers are stripped from error logs and diagnostic messages.
-- If `HF_TOKEN` is unset, the service safely fails with HTTP 503 rather than attempting unauthenticated requests.
+- If `OPENROUTER_API_KEY` is unset, the service safely fails with HTTP 503 rather than attempting unauthenticated requests.
 
-### Acquiring a Hugging Face Token:
-1. Visit https://huggingface.co/settings/tokens.
-2. Create a new User Access Token (read permissions or fine-grained with **Inference Providers** enabled).
-3. Copy the token into `backend/.env`:
+### Acquiring an OpenRouter API key:
+1. Visit https://openrouter.ai/settings/keys.
+2. Create an API key.
+3. Configure it in `backend/.env`:
    ```bash
-   HF_TOKEN=hf_yourTokenHerePlaceholder
+   OPENROUTER_API_KEY=your_openrouter_api_key
    ```
 
 ---
@@ -51,7 +51,8 @@ Checks API server status and external connectivity states.
 ### 3.2 AI Event Planning
 
 #### `POST /api/v1/ai/plan` (also available as `POST /api/v1/planner/plan`)
-Generates a structured, customized celebration or event plan using the configured Hugging Face model (`Qwen/Qwen2.5-7B-Instruct`).
+Generates a structured, customized celebration or event plan using the configured OpenRouter model (`google/gemma-4-31b-it:free` by default).
+If live inference fails, the endpoint returns an error; the explicit `/api/v1/ai/plan/sample` endpoint remains available for offline planning.
 
 **Request Body (`application/json`):**
 ```json
@@ -71,19 +72,29 @@ Generates a structured, customized celebration or event plan using the configure
 **Field Rules:**
 - `event_name` (string, required): 3 to 150 characters, non-blank.
 - `event_type` (string, required): One of `wedding`, `birthday`, `anniversary`, `corporate`, `dinner_party`, `baby_shower`, `gala`, `other`.
-- `event_date` (date, required): ISO-8601 `YYYY-MM-DD`.
+- `event_date` (date, optional): ISO-8601 `YYYY-MM-DD` when provided; otherwise `null`.
 - `location` (string, optional): Max 200 characters.
 - `guest_count` (integer, required): Positive integer (`> 0`, `<= 10000`).
 - `budget` (decimal, required): Non-negative monetary amount (`>= 0.00`).
 - `currency` (string, optional): 3-letter ISO code (default `"USD"`).
-- `theme_preferences` (string, optional): Max 500 characters.
-- `additional_requirements` (string, optional): Max 1000 characters.
+- `theme_preferences` (string, optional): Max 500 characters. Aesthetic styling, mood, colors, or concept notes.
+- `style_preferences`, `color_palette`, `atmosphere_preferences`, `venue_preferences`, `catering_preferences` (strings, optional): Additional event-specific preferences.
+- `special_requirements` (string, optional): Max 1000 characters. Dietary accommodations, technical AV constraints, or accessibility requirements.
+- `additional_requirements` (string, optional): Max 1000 characters (legacy alias for special_requirements).
+- `prompt` (string, optional): Max 2000 characters. Free-form narrative prompt, vision description, or detailed creative instructions.
+
+Task priorities in generated plans are limited to `low`, `medium`, `high`, or `urgent`. A supplied deadline hint must be non-blank.
 
 **Response Body (200 OK):**
 ```json
 {
   "event_summary": "An enchanting autumnal vineyard wedding celebration...",
   "recommended_theme": "Rustic Vineyard & Golden Amber",
+  "event_name": "Elena & Marcus Autumn Wedding",
+  "event_type": "wedding",
+  "guest_count":  120,
+  "event_date": "2026-11-14",
+  "location": "Napa Valley, CA",
   "total_estimated_budget": 18000.00,
   "currency": "USD",
   "budget_breakdown": [
@@ -97,9 +108,9 @@ Generates a structured, customized celebration or event plan using the configure
     {
       "category": "Catering",
       "item_name": "3-Course Plated Dinner & Local Wine",
-      "estimated_amount": 5500.00,
-      "percentage_of_budget": 30.6,
-      "notes": "Estimated at $45/head"
+      "estimated_amount": 11500.00,
+      "percentage_of_budget": 63.9,
+      "notes": "Dinner service, beverages, and staffing"
     }
   ],
   "preparation_timeline": [
@@ -149,7 +160,10 @@ Generates a structured, customized celebration or event plan using the configure
     "Staffing fees included in catering allocation"
   ],
   "disclaimer": "AI-generated recommendations and cost estimates are indicative guidelines, not binding vendor quotes or reservations.",
-  "model_used": "Qwen/Qwen2.5-7B-Instruct",
+  "model_used": "google/gemma-4-31b-it:free",
+  "is_sample": false,
+  "generation_status": "live",
+  "notice": null,
   "generated_at": "2026-10-20T22:30:00Z"
 }
 ```
@@ -162,9 +176,9 @@ Generates a structured, customized celebration or event plan using the configure
 | :--- | :--- | :--- |
 | `200 OK` | Success | Valid plan generated and parsed. |
 | `422 Unprocessable Entity` | Client Validation Error | Negative budget, invalid guest count, missing required fields. |
-| `429 Too Many Requests` | Rate Limited | Upstream Hugging Face Inference Provider rate limit reached. |
+| `429 Too Many Requests` | Rate Limited | OpenRouter rate limit or free-model quota reached. |
 | `502 Bad Gateway` | Upstream Output Error | Upstream model returned malformed output or failed response schema validation. |
-| `503 Service Unavailable` | Service Not Ready | `HF_TOKEN` is not configured, credentials were rejected, or the model is overloaded. |
+| `503 Service Unavailable` | Service Not Ready | `OPENROUTER_API_KEY` is missing or rejected, or the configured free model is unavailable. |
 | `504 Gateway Timeout` | Timeout | Upstream inference request exceeded timeout duration (default: 45.0s). |
 
 ---

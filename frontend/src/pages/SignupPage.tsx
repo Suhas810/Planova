@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User as UserIcon, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthContext';
 import { Button } from '../components/ui/Button';
@@ -7,6 +7,7 @@ import { Input } from '../components/ui/Input';
 
 export function SignupPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signup } = useAuth();
 
   const [fullName, setFullName] = useState('');
@@ -71,11 +72,23 @@ export function SignupPage() {
         email: email.trim(),
         password,
       });
-      navigate('/', { replace: true });
+      let target = '/dashboard';
+      const state = location.state as { from?: { pathname?: string; search?: string; hash?: string } | string } | null;
+      if (state?.from) {
+        if (typeof state.from === 'string') {
+          target = state.from;
+        } else if (typeof state.from === 'object' && state.from.pathname) {
+          target = `${state.from.pathname}${state.from.search || ''}${state.from.hash || ''}`;
+        }
+      }
+      const authRoutes = ['/login', '/signup', '/register', '/forgot-password', '/'];
+      if (!target || authRoutes.includes(target)) {
+        target = '/dashboard';
+      }
+      navigate(target, { replace: true });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Registration failed. Please try again.';
       setErrors({ general: message });
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -84,13 +97,13 @@ export function SignupPage() {
     <div className="min-h-screen bg-surface-base flex flex-col justify-center py-12 sm:px-6 lg:px-8 animate-fadeIn">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Brand Icon */}
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand-800 text-white shadow-sm mb-4">
-          <Sparkles className="w-6 h-6 text-brand-200" aria-hidden="true" />
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand-600 dark:bg-[#24392B] dark:border dark:border-[#7FA88A]/40 text-white dark:text-[#7FA88A] shadow-xs mb-4">
+          <Sparkles className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-navy-950 font-serif">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-navy-950 dark:text-[#F2F4EF] font-serif">
           Create your account
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-navy-600 max-w-sm mx-auto">
+        <p className="mt-2 text-xs sm:text-sm text-navy-600 dark:text-[#A7B2A8] max-w-sm mx-auto">
           Start planning extraordinary celebrations with precision budgets and AI-powered intelligence.
         </p>
       </div>
@@ -100,9 +113,9 @@ export function SignupPage() {
           {errors.general && (
             <div
               role="alert"
-              className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs flex items-start gap-2.5 animate-fadeIn"
+              className="mb-5 p-3.5 bg-rose-50 dark:bg-[#271415] border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 rounded-lg text-xs flex items-start gap-2.5 animate-fadeIn"
             >
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <span>{errors.general}</span>
             </div>
           )}
@@ -184,7 +197,7 @@ export function SignupPage() {
                 variant="primary"
                 size="md"
                 isLoading={isSubmitting}
-                className="w-full bg-brand-800 hover:bg-brand-900 text-white shadow-sm"
+                className="w-full"
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 Create Account
@@ -193,11 +206,11 @@ export function SignupPage() {
           </form>
 
           <div className="mt-6 pt-5 border-t border-surface-border text-center">
-            <p className="text-xs text-navy-600">
+            <p className="text-xs text-navy-600 dark:text-[#A7B2A8]">
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="font-semibold text-brand-700 hover:text-brand-900 focus-visible:outline-none focus-visible:underline"
+                className="font-semibold text-brand-600 dark:text-[#7FA88A] hover:text-brand-700 dark:hover:text-[#96B9A0] focus-visible:outline-none focus-visible:underline"
               >
                 Sign in
               </Link>
